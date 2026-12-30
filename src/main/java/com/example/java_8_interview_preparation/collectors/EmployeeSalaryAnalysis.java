@@ -180,6 +180,109 @@ public class EmployeeSalaryAnalysis {
     }
 
 
+    /// Q004 – Find the Kth-Highest Distinct Salary
+    /// Problem statement
+    ///
+    /// Given a list of employees and an integer k,
+    ///  find all employees earning the Kth-highest distinct salary across the organization.
+
+    public static List<Employee> findKthHighestDistinctSalary(
+            List<Employee> employees, int k) {
+
+        if (k <= 0) {
+            return Collections.emptyList();
+        }
+        // Your implementation
+        Optional<Double> kthHighestSalary =   employees.stream()
+                .map(e->e.getSalary())
+                .distinct()
+                .sorted(Collections.reverseOrder())
+                .skip(k-1)
+                .findFirst();
+          if(kthHighestSalary.isEmpty())
+              return Collections.emptyList();
+
+          double kthHighestSal = kthHighestSalary.get();
+
+
+          return employees.stream().filter(s->Double.compare(s.getSalary(),kthHighestSal)==0).collect(Collectors.toList());
+    }
+    /// Can you optimize this approach without sorting?
+    ///
+    /// For example, if there are 1 million employees and k = 2,
+    /// do we really need to sort all distinct salaries?
+
+
+    public static List<Employee> findKthHighestDistinctSalaryUsingTreeMap(
+            List<Employee> employees, int k) {
+
+        if (k <= 0) {
+            return Collections.emptyList();
+        }
+        TreeMap<Double, List<Employee>> salaryMap = employees.stream()
+               .collect(Collectors.groupingBy(Employee::getSalary,() -> new TreeMap<>(Comparator.reverseOrder()),Collectors.toList()));
+    System.out.println(salaryMap);
+    return salaryMap.entrySet().stream().skip(k-1).findFirst().map(Map.Entry::getValue).orElse(Collections.emptyList());
+    }
+
+
+    /// One more challenge for Q004:
+    ///
+    /// Can you retrieve the Kth-highest salary using TreeMap
+    /// without using Stream API for the retrieval?
+
+    private static double kthHighestSalary( List<Employee> employees, int k){
+
+        if (k <= 0) {
+            return 0.0;
+        }
+
+        TreeMap<Double, List<Employee>> salaryMap = employees.stream()
+                .collect(Collectors.groupingBy(Employee::getSalary,
+                        () -> new TreeMap<>(Comparator.reverseOrder())
+                        ,Collectors.toList()));
+
+        Iterator<Map.Entry<Double, List<Employee>>> iterator =
+                salaryMap.entrySet().iterator();
+
+        for(int i=0; i<k-1;i++){
+
+           if(!iterator.hasNext()) {
+               return 0.0;
+           }
+               iterator.next();
+
+        }
+        return iterator.hasNext()?iterator.next().getKey() : 0.00;
+    }
+    private static OptionalDouble kthHighestSalaryOptionalDouble(
+            List<Employee> employees, int k) {
+
+        if (k <= 0) {
+            return OptionalDouble.empty();
+        }
+
+        TreeMap<Double, List<Employee>> salaryMap = employees.stream()
+                .collect(Collectors.groupingBy(
+                        Employee::getSalary,
+                        () -> new TreeMap<>(Comparator.reverseOrder()),
+                        Collectors.toList()
+                ));
+
+        Iterator<Map.Entry<Double, List<Employee>>> iterator =
+                salaryMap.entrySet().iterator();
+
+        for (int i = 0; i < k - 1; i++) {
+            if (!iterator.hasNext()) {
+                return OptionalDouble.empty();
+            }
+            iterator.next();
+        }
+
+        return iterator.hasNext()
+                ? OptionalDouble.of(iterator.next().getKey())
+                : OptionalDouble.empty();
+    }
     public static void main(String[] args) {
 
         List<Employee> employee = Arrays.asList(
@@ -206,5 +309,12 @@ public class EmployeeSalaryAnalysis {
         System.out.println(findSecondHighestDistinctSalaryWithoutSortingTraditionalLoop(employee));
 
         System.out.println(findSecondHighestDistinctSalaryWithoutSortingTraditionalInSingleLoop(employee));
+
+    System.out.println("/// Q004 – Find the Kth-Highest Distinct Salary ///");
+
+    System.out.println(findKthHighestDistinctSalary(employee,3));
+
+        System.out.println(findKthHighestDistinctSalaryUsingTreeMap(employee,4));
+
     }
 }

@@ -81,7 +81,7 @@ public class CustomHashMap<K,V>
             Node<K,V> current = head;
             while(current!=null){
                 put(current.key, current.value); //rehash
-                current = current.next
+                current = current.next;
             }
         }
     }
